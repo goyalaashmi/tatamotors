@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connected experience discovery · Tata Motors</title>
+<style>
+:root{
+  /* Brand colours are approximations. Replace with the values in Tata Motors' brand guidelines. */
+  --brand:#0B1F4B; --brand-2:#1F4E9C; --ev:#0E7C72;
+  --ink:#111827; --muted:#4B5563; --line:#D9DEE7; --bg:#F4F6F9; --card:#FFFFFF;
+  --hot:#B42318; --hot-bg:#FDECEA; --warm:#9A4A06; --warm-bg:#FEF0E1; --ok:#067647; --ok-bg:#E6F4EC; --idle:#475569; --idle-bg:#EEF1F5;
+  --font:"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);font-size:18px;line-height:1.45}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #F5B700;outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px 24px;background:var(--brand);color:#fff}
+.logo-slot{height:40px;display:flex;align-items:center}
+.logo-slot img{height:40px;width:auto;display:block}
+.logo-ph{border:1px dashed rgba(255,255,255,.55);padding:4px 10px;font-size:13px;border-radius:6px;color:#DCE4F5;white-space:nowrap}
+.crumbs{flex:1;min-width:0;font-size:15px;color:#DCE4F5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumbs button{background:none;border:none;color:#fff;padding:0;text-decoration:underline;text-underline-offset:3px}
+.crumbs .sep{margin:0 8px;opacity:.6}
+.navbtn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:8px;padding:7px 14px;font-size:15px;white-space:nowrap}
+.navbtn[aria-current="page"]{background:#fff;color:var(--brand);font-weight:600}
+.timer{font-variant-numeric:tabular-nums;font-size:15px;color:#DCE4F5;white-space:nowrap}
+.timer button{background:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:6px;padding:2px 8px;margin-left:6px;font-size:13px}
+main{max-width:1320px;margin:0 auto;padding:32px 32px 140px}
+h1{font-size:54px;line-height:1.08;margin:0 0 16px;letter-spacing:-.5px;color:var(--brand)}
+h2{font-size:38px;line-height:1.15;margin:0 0 12px;color:var(--brand)}
+h3{font-size:22px;line-height:1.25;margin:0 0 6px}
+.eyebrow{font-size:14px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--brand-2);margin:0 0 10px}
+.lead{font-size:22px;color:var(--muted);max-width:920px;margin:0 0 24px}
+.small{font-size:15px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:1000px){.g3,.g4{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:700px){.g2,.g3,.g4{grid-template-columns:1fr} h1{font-size:40px}}
+.btn{background:var(--brand);color:#fff;border:none;border-radius:10px;padding:12px 20px;font-weight:600}
+.btn.alt{background:#fff;color:var(--brand);border:1.5px solid var(--brand)}
+.btn.small{padding:6px 12px;font-size:15px;border-radius:8px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.img-slot{position:relative;border-radius:14px;overflow:hidden;background:var(--idle-bg)}
+.img-slot img{width:100%;height:100%;object-fit:cover;display:block}
+.img-ph{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;text-align:center;padding:16px;border:2px dashed #9AA8BE;border-radius:14px;color:var(--idle);font-size:14px}
+.img-ph strong{font-size:16px;color:var(--brand)}
+.img-ph code{background:#fff;padding:2px 6px;border-radius:4px;font-size:13px}
+/* cover */
+.cover{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;min-height:calc(100vh - 160px)}
+.cover .img-slot{height:min(62vh,560px)}
+@media (max-width:1000px){.cover{grid-template-columns:1fr}}
+.pill{display:inline-block;font-size:14px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--idle-bg);color:var(--idle)}
+/* status */
+.st-none{background:var(--idle-bg);color:var(--idle)}
+.st-touched{background:#E8EEFB;color:var(--brand-2)}
+.st-explored{background:var(--ok-bg);color:var(--ok)}
+.st-hot{background:var(--hot-bg);color:var(--hot)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:none;background:none;padding:8px 12px;font-size:15px;border-right:1px solid var(--line);white-space:nowrap;flex:1}
+.seg button:last-child{border-right:none}
+.seg button[aria-pressed="true"]{font-weight:700}
+.seg button[aria-pressed="true"].v-none{background:var(--idle-bg)}
+.seg button[aria-pressed="true"].v-touched{background:#E8EEFB;color:var(--brand-2)}
+.seg button[aria-pressed="true"].v-explored{background:var(--ok-bg);color:var(--ok)}
+.seg button[aria-pressed="true"].v-hot{background:var(--hot-bg);color:var(--hot)}
+/* map */
+.tile{display:flex;flex-direction:column;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;padding:0}
+.tile:hover{border-color:var(--brand-2);box-shadow:0 4px 16px rgba(11,31,75,.08)}
+.tile .img-slot{height:120px;border-radius:0}
+.tile .img-ph{border-radius:0;font-size:12px}
+.tile-body{padding:16px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tile-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:auto}
+.tile.hot{border:2px solid var(--hot)}
+/* topic & thread */
+.topic-head{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:end;margin-bottom:24px}
+.topic-head .img-slot{height:200px}
+@media (max-width:1000px){.topic-head{grid-template-columns:1fr}}
+.opener{font-size:30px;line-height:1.25;color:var(--ink);margin:0 0 16px;font-weight:600}
+.thread-card{display:flex;flex-direction:column;gap:10px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.thread-card:hover{border-color:var(--brand-2)}
+.thread-card .q{font-size:21px;font-weight:600;color:var(--ink)}
+.thread-card .go{color:var(--brand-2);font-weight:600;font-size:15px;margin-top:auto}
+.layout{display:grid;grid-template-columns:1fr 360px;gap:28px;align-items:start}
+@media (max-width:1100px){.layout{grid-template-columns:1fr}}
+.bigq{font-size:36px;line-height:1.2;font-weight:600;color:var(--brand);margin:0 0 18px}
+.probe{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.probe.hot{border:2px solid var(--hot);background:#FFFBFA}
+.probe-top{display:flex;gap:12px;align-items:flex-start}
+.probe-q{flex:1;font-size:21px;line-height:1.35}
+.flag{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:14px;white-space:nowrap}
+.flag[aria-pressed="true"]{background:var(--hot);color:#fff;border-color:var(--hot);font-weight:600}
+.notebtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:14px;white-space:nowrap}
+textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:17px;resize:vertical;background:#fff}
+.level{margin:26px 0 10px;display:flex;align-items:center;gap:12px}
+.level h3{margin:0;font-size:16px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.level hr{flex:1;border:none;border-top:1px solid var(--line)}
+.show{background:#FFF8E5;border:1px solid #F1D48A;border-radius:12px;padding:14px 16px;font-size:20px;margin:6px 0 12px}
+.side{position:sticky;top:80px;display:flex;flex-direction:column;gap:16px}
+.side .seg button{font-size:14px;padding:8px 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.captured{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto}
+.captured li{background:var(--bg);border-radius:8px;padding:8px 10px;font-size:15px}
+.captured .tag{font-size:12px;font-weight:700;color:var(--brand-2);text-transform:uppercase;letter-spacing:1px;display:block}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:28px}
+/* context */
+.tabs{display:flex;gap:8px;margin:0 0 20px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-size:16px}
+.tabs button[aria-selected="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:17px}
+th{background:#E9EDF4;font-size:15px;color:var(--brand)}
+.verdict{display:flex;gap:6px;flex-wrap:wrap}
+.verdict button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font-size:14px}
+.verdict button[aria-pressed="true"].v-yes{background:var(--ok-bg);color:var(--ok);border-color:var(--ok);font-weight:600}
+.verdict button[aria-pressed="true"].v-fix{background:var(--warm-bg);color:var(--warm);border-color:var(--warm);font-weight:600}
+.verdict button[aria-pressed="true"].v-unsure{background:var(--idle-bg);color:var(--idle);border-color:var(--idle);font-weight:600}
+.flow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 22px}
+.node{background:#fff;border:2px solid var(--brand);border-radius:12px;padding:12px 16px}
+.node b{display:block;font-size:19px}
+.node span{font-size:14px;color:var(--muted)}
+.arrow{font-size:28px;color:var(--brand-2)}
+.lane-label{font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--ev)}
+.voice{font-size:22px;font-weight:600;color:var(--ink)}
+/* wrap-up */
+.list{display:flex;flex-direction:column;gap:10px}
+.item{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.item .meta{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.req{display:grid;grid-template-columns:28px 1fr 180px 150px;gap:10px;align-items:center}
+.req input[type=text],.req input[type=date]{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:15px;width:100%}
+@media (max-width:800px){.req{grid-template-columns:28px 1fr}}
+.fab{position:fixed;right:24px;bottom:24px;z-index:30;display:flex;gap:10px}
+.fab button{box-shadow:0 6px 20px rgba(11,31,75,.25)}
+dialog{border:none;border-radius:14px;padding:24px;max-width:560px;width:92vw;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(11,31,75,.45)}
+.empty{color:var(--muted);font-style:italic}
+.footer-note{margin-top:40px;font-size:14px;color:var(--muted)}
+@media print{
+  .top,.fab,.noprint{display:none!important}
+  body{background:#fff}
+  main{padding:0}
+  .card,.item{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo-slot" id="logo"></div>
+  <nav class="crumbs" id="crumbs" aria-label="Where you are"></nav>
+  <button class="navbtn" data-go="context">Context</button>
+  <button class="navbtn" data-go="map">Explore</button>
+  <button class="navbtn" data-go="wrap">Wrap-up</button>
+  <div class="timer" id="timer"></div>
+</header>
+<main id="app" tabindex="-1"></main>
+<div class="fab noprint">
+  <button class="btn alt" id="parkBtn">+ Parking lot</button>
+</div>
+<dialog id="parkDlg">
+  <form method="dialog">
+    <h3>Add to the parking lot</h3>
+    <p class="small">For topics to come back to, or to take to a follow-up session.</p>
+    <textarea id="parkText" aria-label="Parking lot item"></textarea>
+    <div class="row" style="margin-top:14px;justify-content:flex-end">
+      <button class="btn alt small" value="cancel">Cancel</button>
+      <button class="btn small" value="ok" id="parkOk">Add</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* ===================== CONTENT ===================== */
+const IMAGES = {
+  logo:      {src:"images/logo.png",      hint:"Tata Motors logo from the official brand kit"},
+  hero:      {src:"images/hero.jpg",      hint:"Hero shot, e.g. Harrier.ev or the current line-up, from Tata Motors' media centre"},
+  customers: {src:"images/customers.jpg", hint:"Tata Motors owners with their cars (licensed Tata imagery only)"}
+};
+
+const TOPICS = [
+ {id:"scope", title:"Scope and ambition", mins:20, img:"images/topic-scope.jpg", imgHint:"The current Tata line-up",
+  opener:"What should owners be able to say about their Tata app a year from now?",
+  threads:[
+   {t:"What “unified” means", q:"When you picture one unified experience, what is in it?",
+    p:["Which of today’s apps should it bring together?","Does it include controlling the car remotely over the internet, or only the screen inside the car?","Who is it for: owners, family members, drivers, fleet managers?"],
+    d:["What would an owner be able to do that they can’t do today?","What should deliberately stay out of scope for now?","Are commercial vehicles or other Tata group apps part of the picture?"]},
+   {t:"Why now", q:"What made this a priority now?",
+    p:["Ratings, complaints, cost, a leadership goal, a new platform?","What has been tried before, and what happened?","What happens if nothing changes in the next year?"],
+    d:["Who in leadership is sponsoring this, and what matters most to them?","Is there a vehicle launch or announcement this needs to line up with?"]},
+   {t:"Measuring success", q:"How will you know this has worked?",
+    p:["Which numbers matter most: app rating, active users, support tickets, connection success?","What are those numbers today?","Who reports on them, and how often?"],
+    d:["What would a good result look like in six months, and in twelve?","Is any of this tied to a business target, such as subscription renewals?"]},
+   {t:"Constraints and decisions", q:"What is already fixed, and who decides the rest?",
+    p:["Is there a budget window, a launch date or a model launch to align with?","Who signs off on scope, design and each release?","Which teams or partners need to be part of decisions?"],
+    d:["Where have decisions been slow in the past, and why?","Are any technology or partner choices already made?"]}
+ ]},
+ {id:"problems", title:"Problems and pain points", mins:30, img:"images/topic-problems.jpg", imgHint:"A Tata car in everyday use",
+  opener:"Where does it hurt most today, for owners and for your teams?",
+  threads:[
+   {t:"Top issues", q:"What are the issues you hear about most?",
+    p:["How are they counted: tickets, reviews, dealer reports, social media?","Which ones cost the most in money, reputation or effort?","Which ones reach leadership?"],
+    d:["Can we see ticket categories and volumes for the last six months?","If you could fix only one issue, which would it be?"],
+    show:"Can someone show us one of these issues on a phone?"},
+   {t:"Patterns", q:"Do the problems follow any pattern?",
+    p:["Certain phone brands or operating system versions?","Certain car models, head units or model years?","Certain places or moments: basements, highways, first use, after an update?"],
+    d:["Are Android and iPhone owners affected differently?","Does anything change after a phone or app update?"]},
+   {t:"Issues that come back", q:"Which problems have been fixed more than once?",
+    p:["What kept bringing them back?","Where did the fix need to happen: the app, the car, the server, or a partner?","How long does a fix take to reach an owner’s phone?"],
+    d:["Which teams or partners were involved in the last difficult fix?","What would have made it faster?"]},
+   {t:"Where each issue starts", q:"Where in the chain does each issue begin?",
+    p:["On the screen itself: layout, speed, clarity?","In the app’s logic: sign-in, saved data, settings?","In the connection: Bluetooth, mobile network, reconnecting?","In the car or the cloud: status updates, commands, servers?"],
+    d:["Which of these do you have data on, and which are educated guesses?","Which part of the chain do the fewest people understand?"]}
+ ]},
+ {id:"journeys", title:"Owner journeys", mins:25, img:"images/topic-journeys.jpg", imgHint:"Tata owners with their car (licensed imagery)",
+  opener:"Walk us through what owning a connected Tata feels like.",
+  threads:[
+   {t:"Day one", q:"What happens from delivery to the first time the app works?",
+    p:["Who sets it up: the owner, the dealer, or both?","How long does it take, and where do people get stuck?","What happens if they skip it at delivery?"],
+    d:["How many owners never finish setting up?","What do dealers tell owners about the app?"],
+    show:"Can you walk us through setup on a phone?"},
+   {t:"Everyday use", q:"What do owners use the app for most?",
+    p:["Which features are used daily, weekly, rarely?","Which features do owners not know exist?","Is it different for EV owners and petrol or diesel owners?"],
+    d:["What do owners ask for that you don’t offer?","When do owners stop using the app?"]},
+   {t:"When something goes wrong", q:"What does an owner see when a command or connection fails?",
+    p:["Do they know whether the command worked?","What do they do next: retry, call, visit the dealer?","How do they know if the information shown is current?"],
+    d:["Which failure frustrates owners most?","How quickly do support teams find out?"]},
+   {t:"People around the car", q:"Who else uses the car and the app?",
+    p:["Family members, drivers, fleet managers?","What should each of them be able to see or do?","How is access shared today?"],
+    d:["What happens when a car is sold or changes hands?"]},
+   {t:"Phone and car together", q:"How should the phone and the screen in the car relate?",
+    p:["Should they look and feel the same?","Should profiles or settings follow the owner?","Are there brand and in-car design guidelines to follow?"],
+    d:["Who designs the in-car screens, and how do the teams work together?"]}
+ ]},
+ {id:"vehicles", title:"Vehicles and head units", mins:30, img:"images/topic-vehicles.jpg", imgHint:"A Tata touchscreen interior, e.g. Harrier.ev or Curvv.ev",
+  opener:"Which cars and screens does the experience have to work with?",
+  threads:[
+   {t:"Cars in the field", q:"Which models and model years must the experience support?",
+    p:["Which matter most by volume?","Which are being phased out?","Which launches are coming next?"],
+    d:["Can we get the full list of models, head units and features?"]},
+   {t:"Head units", q:"Which head units are fitted, and who supplies them?",
+    p:["How many generations and screen sizes are in the field?","Which operating system does each run?","Can their software be updated over the air?"],
+    d:["Who owns the software on the head unit: Tata, the supplier, or both?","Is there a test bench or spare unit we could work with?"]},
+   {t:"What each car can do", q:"How does the app know what a particular car supports?",
+    p:["Does the car tell the app when they connect?","Or is it looked up by model or variant?","What happens when a feature is missing?"],
+    d:["How is a new model or feature added today, and how long does it take?"]},
+   {t:"Android Auto and CarPlay", q:"How do Android Auto and Apple CarPlay fit in?",
+    p:["Which models have wired or wireless projection?","Can the Tata app stay connected while projection is running?","What do owners expect when both are in use?"],
+    d:["Has this been tested across head units, and with what results?"]},
+   {t:"Safety rules", q:"Which features are restricted while driving?",
+    p:["Where are those rules defined and enforced?","Are they the same across models?"],
+    d:["Who approves changes to these rules?"]}
+ ]},
+ {id:"connectivity", title:"Connectivity and cloud", mins:30, img:"images/topic-connectivity.jpg", imgHint:"A Tata EV charging, e.g. Nexon.ev",
+  opener:"How does information travel between the phone and the car today?",
+  threads:[
+   {t:"Phone to car screen", q:"How does the app talk to the head unit inside the car?",
+    p:["Bluetooth Classic, Bluetooth Low Energy, Wi-Fi?","Is it the same on every head unit?","Is there a document describing the messages they exchange?"],
+    d:["Who owns that document, and how are changes communicated?","What happens when the connection drops?"]},
+   {t:"iPhone and Android", q:"Is the experience the same on iPhone and Android?",
+    p:["Which features differ, and why?","Which connection does the iPhone app use?","Are any head units certified for Apple accessories?"],
+    d:["Have iPhone owners asked for features they don’t have?"]},
+   {t:"Over the internet", q:"How does a remote command reach the car?",
+    p:["Which systems does it pass through?","How long does a typical command take?","What happens if the car has no signal or is asleep?"],
+    d:["How often does a parked car report its status?","Who runs each part of that chain?"]},
+   {t:"How current the information is", q:"How fresh is the status the app shows?",
+    p:["Lock state, battery, location: how old can each be?","Does the owner see when it was last updated?","What happens when the car and the app disagree?"],
+    d:["Which status matters most to owners to be live?"]},
+   {t:"Alerts from the car", q:"Which alerts reach the owner, and how?",
+    p:["Door open, tyre pressure, charging complete, security alerts?","Do they come through the car screen, the phone, or both?","Were any alerts lost or changed in past app changes?"],
+    d:["Which alert would owners miss most if it stopped?"]}
+ ]},
+ {id:"technology", title:"Technology and delivery", mins:30, img:"images/topic-technology.jpg", imgHint:"Tata Motors engineering or digital imagery",
+  opener:"How are the apps built, released and looked after today?",
+  threads:[
+   {t:"Today’s apps and team", q:"Who builds and maintains the apps today?",
+    p:["In-house, partners, or both?","Which languages and tools are used?","How many people work on each app?"],
+    d:["Which parts of the code are hardest to change?","Is there code or documentation we could review?"]},
+   {t:"What “hybrid” means to you", q:"What are you hoping a hybrid codebase will give you?",
+    p:["Which options have you looked at?","What would “easier to maintain” look like day to day?","Has anything already been decided?"],
+    d:["Which skills does your team have today?","Who will own the code after launch?"]},
+   {t:"Releases and quality", q:"How does a change get from idea to an owner’s phone?",
+    p:["How often do you release?","How much testing is automated?","Which phones and head units are tested before release?"],
+    d:["What slows releases down most?"]},
+   {t:"Systems behind the app", q:"Which systems does the app depend on?",
+    p:["Sign-in, vehicle data, subscriptions, notifications, payments?","Who owns each one?","Which can change, and which are fixed?"],
+    d:["Which platforms must this work with in future, such as t.idal?"]},
+   {t:"Software in the car", q:"Is there app-related software on the head unit that can be changed?",
+    p:["Who builds it?","How is it updated?"],
+    d:["What does a change on the car side involve today?"]}
+ ]},
+ {id:"security", title:"Security, privacy and compliance", mins:20, img:"images/topic-security.jpg", imgHint:"A Tata car, locked and parked",
+  opener:"What must be true for this to be safe and compliant?",
+  threads:[
+   {t:"Standards", q:"Which standards and regulations apply?",
+    p:["Vehicle cybersecurity and software update rules?","Internal security policy?","India’s data protection law?"],
+    d:["Is the app part of your vehicle cybersecurity management scope?"]},
+   {t:"Sign-in and access", q:"How do sign-in and sessions work today?",
+    p:["How long do owners stay signed in?","How are keys and certificates managed?","How is access shared with family members?"],
+    d:["What would you change about sign-in if you could?"]},
+   {t:"Testing and review", q:"How is security checked before a release?",
+    p:["Which tests run, and who performs them?","How are findings tracked and fixed?"],
+    d:["Is there anything recent we should know about, under NDA if needed?"]},
+   {t:"Data and consent", q:"Which data does the app collect, and with what consent?",
+    p:["Location, driving, personal details?","How long is it kept?","Which tools are approved for analytics and crash reporting?"],
+    d:["Who approves new uses of data?"]}
+ ]},
+ {id:"roadmap", title:"Roadmap and migration", mins:20, img:"images/topic-roadmap.jpg", imgHint:"An upcoming model, e.g. Sierra.ev",
+  opener:"Where is the connected experience heading, and how do current owners come along?",
+  threads:[
+   {t:"Owners today", q:"How many people use each app today?",
+    p:["Active users by app?","How many pay for a subscription?","How has that changed over the past year?"],
+    d:["Which group of owners would be most affected by a change?"]},
+   {t:"What must carry over", q:"What must owners keep when they move to something new?",
+    p:["Accounts, linked cars, history, settings, subscriptions?","What happened in past app changes?","What can be left behind?"],
+    d:["How would you tell owners about a change?"]},
+   {t:"What’s coming", q:"Which new platforms and features are on the horizon?",
+    p:["New models and head units?","Phone as key, voice, features on demand?","New partners or platforms?"],
+    d:["Which of these are committed, and which are still exploratory?"]},
+   {t:"Old and new side by side", q:"How long could old and new apps run together?",
+    p:["Who decides when an app is retired?","How are app store listings handled?"],
+    d:["What would make a change feel smooth to an owner?"]}
+ ]}
+];
+
+const LANDSCAPE = [
+ {id:"ira2", app:"iRA 2.0", who:"Petrol and diesel owners", how:"Over the internet, via the car’s built-in modem (TCU)", what:"Remote lock, location, geofence, SOS, vehicle health"},
+ {id:"iraev", app:"iRA.ev", who:"EV owners", how:"Over the internet, via the TCU", what:"As above, plus battery, charging and climate; a subscription after the first year"},
+ {id:"zconnect", app:"ZConnect", who:"Earlier EV owners", how:"Over the internet, via the TCU", what:"The previous EV app, replaced by iRA.ev"},
+ {id:"cnext", app:"ConnectNext", who:"Owners of some Harman head units", how:"Bluetooth, phone to head unit", what:"Media, radio, audio settings, fuel and service information"},
+ {id:"arcade", app:"Arcade.ev", who:"EV owners, inside the car", how:"Runs on the head unit", what:"In-car app store built on Harman Ignite"},
+ {id:"next", app:"t.idal · N.IO", who:"Upcoming models", how:"New software platforms", what:"Connected services and over-the-air updates"}
+];
+const VOICES = [
+ {id:"v1", text:"“Can’t reach the car for hours”"},
+ {id:"v2", text:"“Showed unlocked when it was locked”"},
+ {id:"v3", text:"“Battery updates arrive over an hour late”"},
+ {id:"v4", text:"“Logged out every day or two”"},
+ {id:"v5", text:"“Car disappeared after an app update”"},
+ {id:"v6", text:"“A door-open alert went missing in the new app”"}
+];
+const DEFAULT_REQUESTS = [
+ "Support ticket categories and volumes, last six months",
+ "App analytics and crash dashboards",
+ "List of models, head units, TCUs and supported features",
+ "Phone-to-head-unit and cloud interface documents",
+ "Access to current app code and release history",
+ "Brand and in-car design guidelines",
+ "Security policy and recent test findings (under NDA)",
+ "Time with a head-unit bench or test vehicle",
+ "User and subscription numbers per app"
+];
+const LAYERS = ["Screen","App logic","Connection","Car or cloud","Not sure yet"];
+
+/* ===================== STATE ===================== */
+const KEY = "tata-discovery-explorer-v1";
+function fresh(){
+  const topics = {};
+  TOPICS.forEach(t => topics[t.id] = {status:"none", time:0, flags:{}, notes:{}, captures:[]});
+  return {topics, context:{}, voices:{}, voiceNotes:{}, contextNotes:{}, scopeNote:"", parking:[],
+          requests: DEFAULT_REQUESTS.map(text => ({text, owner:"", date:"", done:false})),
+          total:0, running:false, view:"cover"};
+}
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e){ S = fresh(); }
+TOPICS.forEach(t => { if(!S.topics[t.id]) S.topics[t.id] = {status:"none", time:0, flags:{}, notes:{}, captures:[]}; });
+let dirty = false;
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} dirty = false; }
+function touch(){ dirty = true; save(); }
+setInterval(() => { if(dirty) save(); }, 1500);
+window.addEventListener("beforeunload", save);
+
+/* ===================== HELPERS ===================== */
+function el(tag, attrs = {}, kids = []){
+  const e = document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs)){
+    if(k === "on"){ for(const [ev,fn] of Object.entries(v)) e.addEventListener(ev, fn); }
+    else if(k === "text"){ e.textContent = v; }
+    else if(v !== false && v != null){ e.setAttribute(k, v === true ? "" : v); }
+  }
+  for(const c of [].concat(kids)){ if(c == null || c === false) continue; e.append(c instanceof Node ? c : document.createTextNode(String(c))); }
+  return e;
+}
+function imgSlot(src, hint, cls = ""){
+  const d = el("div", {class:"img-slot " + cls});
+  const ph = el("div", {class:"img-ph"}, [el("strong", {text:"Add image"}), el("code", {text:src}), el("span", {text:hint})]);
+  d.append(ph);
+  const img = new Image();
+  img.alt = "";
+  img.onload = () => d.replaceChildren(img);
+  img.src = src;
+  return d;
+}
+const STATUS = {none:"Not yet", touched:"Touched", explored:"Explored", hot:"Hot spot"};
+function fmt(sec){ const m = Math.floor(sec/60), s = sec%60; return m + ":" + String(s).padStart(2,"0"); }
+function topicById(id){ return TOPICS.find(t => t.id === id); }
+function pid(tid, ti, lvl, i){ return `${tid}.${ti}.${lvl}.${i}`; }
+function countFlags(tid){ return Object.values(S.topics[tid].flags).filter(Boolean).length; }
+function countNotes(tid){ const T = S.topics[tid]; return Object.values(T.notes).filter(n => n && n.trim()).length + T.captures.length; }
+function currentTopicId(){ const m = /^(topic|thread):([a-z]+)/.exec(S.view); return m ? m[2] : null; }
+
+/* ===================== NAV ===================== */
+const app = document.getElementById("app");
+function go(view){
+  const prev = currentTopicId();
+  S.view = view; touch();
+  const tid = currentTopicId();
+  if(tid && S.topics[tid].status === "none"){ S.topics[tid].status = "touched"; }
+  if(tid && !S.running && S.total === 0){ /* gentle: don't auto-start */ }
+  render();
+  window.scrollTo(0,0);
+  app.focus({preventScroll:true});
+}
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+document.addEventListener("keydown", e => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  if(typing) return;
+  if(e.key === "m" || e.key === "M"){ go("map"); }
+  if(e.key === "Escape"){
+    const v = S.view;
+    if(v.startsWith("thread:")) go("topic:" + v.split(":")[1]);
+    else if(v.startsWith("topic:")) go("map");
+  }
+});
+
+function crumbs(){
+  const c = document.getElementById("crumbs"); c.replaceChildren();
+  const parts = [];
+  const v = S.view;
+  const link = (label, view) => el("button", {on:{click:() => go(view)}, text:label});
+  if(v === "cover") parts.push(document.createTextNode("Connected experience discovery"));
+  else parts.push(link("Start", "cover"));
+  if(v === "why") parts.push(document.createTextNode("How today works"));
+  if(v === "context") parts.push(document.createTextNode("Context"));
+  if(v === "map") parts.push(document.createTextNode("Explore"));
+  if(v === "wrap") parts.push(document.createTextNode("Wrap-up"));
+  if(v.startsWith("topic:") || v.startsWith("thread:")){
+    const [, tid, ti] = v.split(":");
+    const T = topicById(tid);
+    parts.push(link("Explore", "map"));
+    if(v.startsWith("thread:")){ parts.push(link(T.title, "topic:" + tid)); parts.push(document.createTextNode(T.threads[+ti].t)); }
+    else parts.push(document.createTextNode(T.title));
+  }
+  parts.forEach((p, i) => { if(i) c.append(el("span", {class:"sep", text:"›"})); c.append(p); });
+  document.querySelectorAll("[data-go]").forEach(b => {
+    const on = (b.dataset.go === "map" && (v === "map" || v.startsWith("topic:") || v.startsWith("thread:"))) || b.dataset.go === v;
+    if(on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+}
+
+/* ===================== TIMER ===================== */
+const timerEl = document.getElementById("timer");
+function drawTimer(){
+  const tid = currentTopicId();
+  timerEl.replaceChildren(
+    el("span", {text:"Session " + fmt(S.total) + (tid ? " · Topic " + fmt(S.topics[tid].time) : "")}),
+    el("button", {on:{click:() => { S.running = !S.running; touch(); drawTimer(); }}, text:S.running ? "Pause" : "Start"})
+  );
+}
+setInterval(() => {
+  if(!S.running) return;
+  S.total++;
+  const tid = currentTopicId();
+  if(tid) S.topics[tid].time++;
+  dirty = true; drawTimer();
+}, 1000);
+
+/* ===================== PARKING LOT ===================== */
+const dlg = document.getElementById("parkDlg");
+document.getElementById("parkBtn").addEventListener("click", () => { document.getElementById("parkText").value = ""; dlg.showModal(); });
+dlg.addEventListener("close", () => {
+  const t = document.getElementById("parkText").value.trim();
+  if(dlg.returnValue === "ok" && t){
+    const tid = currentTopicId();
+    S.parking.push({text:t, topic: tid ? topicById(tid).title : "General", at:new Date().toISOString()});
+    touch(); if(S.view === "wrap") render();
+  }
+});
+
+/* ===================== VIEWS ===================== */
+function viewCover(){
+  return el("section", {class:"cover"}, [
+    el("div", {}, [
+      el("p", {class:"eyebrow", text:"Tata Motors Passenger Vehicles · Discovery session · December 2026"}),
+      el("h1", {text:"Connected experience discovery"}),
+      el("p", {class:"lead", text:"A working session to understand today’s apps, the people who use them, and where to focus next."}),
+      el("div", {class:"row"}, [
+        el("button", {class:"btn", on:{click:() => go("why")}, text:"Begin"}),
+        el("button", {class:"btn alt", on:{click:() => go("map")}, text:"Go to the topic map"})
+      ]),
+      el("p", {class:"small", style:"margin-top:28px", text:"Facilitated by Appinventiv"})
+    ]),
+    imgSlot(IMAGES.hero.src, IMAGES.hero.hint)
+  ]);
+}
+
+function viewWhy(){
+  return el("section", {}, [
+    el("p", {class:"eyebrow", text:"How today works"}),
+    el("h2", {text:"We’re here to listen and understand"}),
+    el("p", {class:"lead", text:"There is no fixed order. We start with some background, then spend time wherever the conversation shows us it matters most."}),
+    el("div", {class:"grid g2", style:"align-items:stretch"}, [
+      el("div", {class:"grid", style:"gap:16px"}, [
+        el("div", {class:"card"}, [el("h3", {text:"Explore where it matters"}), el("p", {class:"small", text:"Eight topic areas, each with questions that go a level deeper when we find something important."})]),
+        el("div", {class:"card"}, [el("h3", {text:"Capture it in your words"}), el("p", {class:"small", text:"We note what we hear as we go. Nothing is a conclusion today."})]),
+        el("div", {class:"card"}, [el("h3", {text:"Leave with clear follow-ups"}), el("p", {class:"small", text:"Hot spots, open questions, and the information and people we need next."})])
+      ]),
+      (() => { const s = imgSlot(IMAGES.customers.src, IMAGES.customers.hint); s.style.minHeight = "380px"; return s; })()
+    ]),
+    el("div", {class:"row", style:"margin-top:28px"}, [
+      el("button", {class:"btn", on:{click:() => go("context")}, text:"Start with context"}),
+      el("button", {class:"btn alt", on:{click:() => go("map")}, text:"Go to the topic map"}),
+      el("button", {class:"btn alt", on:{click:() => { S.running = true; touch(); drawTimer(); }}, text:"Start the session timer"})
+    ])
+  ]);
+}
+
+let ctxTab = "landscape";
+function verdictButtons(store, id, opts){
+  const wrap = el("div", {class:"verdict", role:"group"});
+  opts.forEach(([val, label, cls]) => {
+    const b = el("button", {class:cls, "aria-pressed": String(store[id] === val), on:{click:() => { store[id] = store[id] === val ? null : val; touch(); render(); }}, text:label});
+    wrap.append(b);
+  });
+  return wrap;
+}
+function viewContext(){
+  const tabs = el("div", {class:"tabs", role:"tablist"});
+  [["landscape","What we’ve read"],["channels","How a phone reaches a car"],["voices","What owners post publicly"]].forEach(([id, label]) => {
+    tabs.append(el("button", {role:"tab", "aria-selected": String(ctxTab === id), on:{click:() => { ctxTab = id; render(); }}, text:label}));
+  });
+  let body;
+  if(ctxTab === "landscape"){
+    const tb = el("tbody");
+    LANDSCAPE.forEach(r => {
+      tb.append(el("tr", {}, [
+        el("td", {}, [el("b", {text:r.app})]), el("td", {text:r.who}), el("td", {text:r.how}), el("td", {text:r.what}),
+        el("td", {}, [
+          verdictButtons(S.context, r.id, [["yes","Right","v-yes"],["fix","Needs a correction","v-fix"],["unsure","Not sure","v-unsure"]]),
+          S.context[r.id] === "fix" || S.context[r.id] === "unsure" ? (() => { const t = el("textarea", {style:"margin-top:8px;min-height:50px", placeholder:"What is different?", "aria-label":"Correction for " + r.app, on:{input:e => { S.contextNotes[r.id] = e.target.value; touch(); }}}); t.value = S.contextNotes[r.id] || ""; return t; })() : null
+        ])
+      ]));
+    });
+    body = el("div", {}, [
+      el("h2", {text:"What we’ve read so far"}),
+      el("p", {class:"lead", text:"From public sources only. Please tell us what is right, what is wrong, and what is missing."}),
+      el("table", {}, [el("thead", {}, [el("tr", {}, ["App or platform","Who uses it","How it reaches the car","What it does","Is this right?"].map((h,i) => el("th", {text:h, style: i===4 ? "width:330px" : null})))]), tb]),
+      el("p", {class:"small", style:"margin-top:12px", text:"Anything missing? Add it to the parking lot (bottom right)."})
+    ]);
+  } else if(ctxTab === "channels"){
+    const node = (b, s) => el("div", {class:"node"}, [el("b", {text:b}), el("span", {text:s})]);
+    const arr = () => el("span", {class:"arrow", "aria-hidden":"true", text:"→"});
+    body = el("div", {}, [
+      el("h2", {text:"Two ways a phone can reach a car"}),
+      el("p", {class:"lead", text:"Background to help us talk about the same things. Which of these does today’s conversation cover?"}),
+      el("p", {class:"lane-label", text:"Near · Bluetooth, inside or beside the car"}),
+      el("div", {class:"flow"}, [node("Phone app","Android, iPhone"), arr(), node("Head unit","The screen in the car"), arr(), node("Media, radio, audio, climate","No internet needed")]),
+      el("p", {class:"lane-label", text:"Far · over the internet, from anywhere"}),
+      el("div", {class:"flow"}, [node("Phone app","Android, iPhone"), arr(), node("Tata cloud","Accounts and services"), arr(), node("TCU","The car’s built-in modem"), arr(), node("Doors, climate, battery","Works from anywhere")]),
+      el("div", {class:"card"}, [
+        el("h3", {text:"In scope for the unified experience?"}),
+        (() => { const t = el("textarea", {"aria-label":"Scope notes", placeholder:"Near, far, both, or something else? Capture it in their words.", on:{input:e => { S.scopeNote = e.target.value; touch(); }}}); t.value = S.scopeNote || ""; return t; })()
+      ])
+    ]);
+  } else {
+    const g = el("div", {class:"grid g3"});
+    VOICES.forEach(v => {
+      g.append(el("div", {class:"card"}, [
+        el("p", {class:"voice", text:v.text}),
+        el("p", {class:"small", style:"margin:8px 0", text:"Does this match what you see?"}),
+        verdictButtons(S.voices, v.id, [["yes","Matches","v-yes"],["fix","Partly","v-fix"],["unsure","Not what we see","v-unsure"]])
+      ]));
+    });
+    body = el("div", {}, [
+      el("h2", {text:"What owners post publicly"}),
+      el("p", {class:"lead", text:"Paraphrased from public App Store reviews. A small, self-selected sample: your own data is the real picture."}),
+      g
+    ]);
+  }
+  return el("section", {}, [el("p", {class:"eyebrow", text:"Context"}), tabs, body,
+    el("div", {class:"row", style:"margin-top:28px"}, [el("button", {class:"btn", on:{click:() => go("map")}, text:"Go to the topic map"})])]);
+}
+
+function viewMap(){
+  const g = el("div", {class:"grid g4"});
+  TOPICS.forEach(t => {
+    const T = S.topics[t.id];
+    g.append(el("button", {class:"tile" + (T.status === "hot" ? " hot" : ""), on:{click:() => go("topic:" + t.id)}}, [
+      imgSlot(t.img, t.imgHint),
+      el("div", {class:"tile-body"}, [
+        el("h3", {text:t.title}),
+        el("span", {class:"pill st-" + T.status, text:STATUS[T.status]}),
+        el("div", {class:"tile-meta"}, [
+          el("span", {text:"~" + t.mins + " min suggested"}),
+          T.time ? el("span", {text:fmt(T.time) + " spent"}) : null,
+          countFlags(t.id) ? el("span", {text:countFlags(t.id) + " flagged"}) : null,
+          countNotes(t.id) ? el("span", {text:countNotes(t.id) + " notes"}) : null
+        ])
+      ])
+    ]));
+  });
+  return el("section", {}, [
+    el("p", {class:"eyebrow", text:"Explore"}),
+    el("h2", {text:"Where shall we go?"}),
+    el("p", {class:"lead", text:"Pick any area. Mark it as a hot spot when we find something that needs more time."}),
+    g,
+    el("p", {class:"small", style:"margin-top:18px", text:"Tip: press M to come back here from anywhere, Esc to go up a level."})
+  ]);
+}
+
+function statusSeg(tid){
+  const seg = el("div", {class:"seg", role:"group", "aria-label":"Topic status"});
+  Object.entries(STATUS).forEach(([k, label]) => {
+    seg.append(el("button", {class:"v-" + k, "aria-pressed": String(S.topics[tid].status === k), on:{click:() => { S.topics[tid].status = k; touch(); render(); }}, text:label}));
+  });
+  return seg;
+}
+
+function viewTopic(tid){
+  const t = topicById(tid), T = S.topics[tid];
+  const g = el("div", {class:"grid g2"});
+  t.threads.forEach((th, i) => {
+    const flagged = [...th.p.map((_, j) => pid(tid,i,1,j)), ...th.d.map((_, j) => pid(tid,i,2,j)), pid(tid,i,0,0)].filter(k => T.flags[k]).length;
+    g.append(el("button", {class:"thread-card", on:{click:() => go(`thread:${tid}:${i}`)}}, [
+      el("span", {class:"small", text:th.t}),
+      el("span", {class:"q", text:th.q}),
+      flagged ? el("span", {class:"pill st-hot", text:flagged + " flagged"}) : null,
+      el("span", {class:"go", text:"Explore this →"})
+    ]));
+  });
+  return el("section", {}, [
+    el("div", {class:"topic-head"}, [
+      el("div", {}, [
+        el("p", {class:"eyebrow", text:"Topic · ~" + t.mins + " min suggested"}),
+        el("h2", {text:t.title}),
+        el("p", {class:"opener", text:t.opener}),
+        statusSeg(tid)
+      ]),
+      imgSlot(t.img, t.imgHint)
+    ]),
+    g,
+    captureBox(tid, "Notes for the whole topic"),
+    el("div", {class:"pager"}, [el("button", {class:"btn alt", on:{click:() => go("map")}, text:"← Back to the map"})])
+  ]);
+}
+
+function captureBox(tid, title){
+  const T = S.topics[tid];
+  let layer = null;
+  const ta = el("textarea", {"aria-label":title, placeholder:"What did we hear?"});
+  const chips = el("div", {class:"chips", role:"group", "aria-label":"Where does this sit? (optional)"});
+  LAYERS.forEach(l => {
+    const c = el("button", {class:"chip", "aria-pressed":"false", on:{click:() => { layer = layer === l ? null : l; chips.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", String(x.textContent === layer))); }}, text:l});
+    chips.append(c);
+  });
+  const list = el("ul", {class:"captured"});
+  const draw = () => {
+    list.replaceChildren();
+    if(!T.captures.length){ list.append(el("li", {class:"empty", text:"Nothing captured yet."})); return; }
+    T.captures.slice().reverse().forEach(c => list.append(el("li", {}, [c.layer ? el("span", {class:"tag", text:c.layer}) : null, c.text])));
+  };
+  draw();
+  return el("div", {class:"card", style:"margin-top:24px"}, [
+    el("h3", {text:title}),
+    ta,
+    el("p", {class:"small", style:"margin:10px 0 6px", text:"Where does it sit? (optional)"}),
+    chips,
+    el("div", {class:"row", style:"margin:12px 0"}, [el("button", {class:"btn small", on:{click:() => {
+      const v = ta.value.trim(); if(!v) return;
+      T.captures.push({text:v, layer, at:new Date().toISOString()}); touch(); ta.value = ""; layer = null;
+      chips.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed","false")); draw();
+    }}, text:"Add note"})]),
+    list
+  ]);
+}
+
+function probe(tid, key, text){
+  const T = S.topics[tid];
+  const hot = !!T.flags[key];
+  const hasNote = !!(T.notes[key] && T.notes[key].trim());
+  const box = el("div", {class:"probe" + (hot ? " hot" : "")});
+  const ta = el("textarea", {"aria-label":"Note: " + text, placeholder:"Note…", style: hasNote ? "" : "display:none;margin-top:10px", on:{input:e => { T.notes[key] = e.target.value; touch(); }}});
+  if(hasNote) ta.style.marginTop = "10px";
+  ta.value = T.notes[key] || "";
+  box.append(
+    el("div", {class:"probe-top"}, [
+      el("div", {class:"probe-q", text:text}),
+      el("button", {class:"notebtn", on:{click:() => { ta.style.display = ta.style.display === "none" ? "" : "none"; ta.style.marginTop = "10px"; if(ta.style.display !== "none") ta.focus(); }}, text: hasNote ? "Note ✓" : "Note"}),
+      el("button", {class:"flag", "aria-pressed": String(hot), on:{click:() => { T.flags[key] = !T.flags[key]; if(T.flags[key] && T.status !== "hot") T.status = "hot"; touch(); render(); }}, text: hot ? "Hot spot" : "Flag"})
+    ]),
+    ta
+  );
+  return box;
+}
+
+const deeperOpen = {};
+function viewThread(tid, ti){
+  ti = +ti;
+  const t = topicById(tid), th = t.threads[ti], T = S.topics[tid];
+  const key0 = pid(tid, ti, 0, 0);
+  const dk = tid + ":" + ti;
+  const anyDeepFlag = th.d.some((_, j) => T.flags[pid(tid,ti,2,j)] || (T.notes[pid(tid,ti,2,j)]||"").trim());
+  const open = deeperOpen[dk] || anyDeepFlag;
+  const main = el("div", {}, [
+    el("p", {class:"eyebrow", text:t.title + " · " + th.t}),
+    el("p", {class:"bigq", text:th.q}),
+    probe(tid, key0, "Main answer"),
+    th.show ? el("div", {class:"show"}, [el("b", {text:"Show us: "}), th.show]) : null,
+    el("div", {class:"level"}, [el("h3", {text:"Follow-ups"}), el("hr")]),
+    ...th.p.map((q, j) => probe(tid, pid(tid,ti,1,j), q)),
+    el("div", {class:"level"}, [el("h3", {text:"Go deeper"}), el("hr"),
+      el("button", {class:"btn alt small", "aria-expanded": String(!!open), on:{click:() => { deeperOpen[dk] = !open; render(); }}, text: open ? "Hide" : "Show " + th.d.length + " deeper questions"})]),
+    ...(open ? th.d.map((q, j) => probe(tid, pid(tid,ti,2,j), q)) : []),
+    el("div", {class:"pager"}, [
+      ti > 0 ? el("button", {class:"btn alt", on:{click:() => go(`thread:${tid}:${ti-1}`)}, text:"← " + t.threads[ti-1].t}) : el("button", {class:"btn alt", on:{click:() => go("topic:" + tid)}, text:"← " + t.title}),
+      ti < t.threads.length - 1 ? el("button", {class:"btn alt", on:{click:() => go(`thread:${tid}:${ti+1}`)}, text:t.threads[ti+1].t + " →"}) : el("button", {class:"btn alt", on:{click:() => go("map")}, text:"Back to the map →"})
+    ])
+  ]);
+  const side = el("aside", {class:"side"}, [
+    el("div", {class:"card"}, [el("p", {class:"small", style:"margin:0 0 8px", text:"Topic status"}), statusSeg(tid)]),
+    captureBox(tid, "Capture what you hear")
+  ]);
+  side.lastChild.style.marginTop = "0";
+  return el("section", {class:"layout"}, [main, side]);
+}
+
+function viewWrap(){
+  const hot = [];
+  TOPICS.forEach(t => {
+    const T = S.topics[t.id];
+    t.threads.forEach((th, i) => {
+      const keys = [[pid(t.id,i,0,0), "Main answer: " + th.q], ...th.p.map((q,j) => [pid(t.id,i,1,j), q]), ...th.d.map((q,j) => [pid(t.id,i,2,j), q])];
+      keys.forEach(([k, q]) => { if(T.flags[k]) hot.push({topic:t.title, thread:th.t, q, note:T.notes[k] || ""}); });
+    });
+  });
+  const hotList = el("div", {class:"list"});
+  const hotTopics = TOPICS.filter(t => S.topics[t.id].status === "hot");
+  if(!hot.length && !hotTopics.length) hotList.append(el("p", {class:"empty", text:"No hot spots flagged yet."}));
+  hotTopics.forEach(t => hotList.append(el("div", {class:"item"}, [el("span", {class:"meta", text:"Topic marked as hot spot"}), el("div", {text:t.title + " · " + fmt(S.topics[t.id].time) + " spent"})])));
+  hot.forEach(h => hotList.append(el("div", {class:"item"}, [el("span", {class:"meta", text:h.topic + " · " + h.thread}), el("div", {text:h.q}), h.note.trim() ? el("div", {class:"small", text:"Note: " + h.note}) : null])));
+
+  const cov = el("table", {}, [el("thead", {}, [el("tr", {}, ["Topic","Status","Time","Flags","Notes"].map(h => el("th", {text:h})))]),
+    el("tbody", {}, TOPICS.map(t => { const T = S.topics[t.id]; return el("tr", {}, [el("td", {text:t.title}), el("td", {}, [el("span", {class:"pill st-" + T.status, text:STATUS[T.status]})]), el("td", {text:fmt(T.time)}), el("td", {text:String(countFlags(t.id))}), el("td", {text:String(countNotes(t.id))})]); }))]);
+
+  const park = el("div", {class:"list"});
+  if(!S.parking.length) park.append(el("p", {class:"empty", text:"Nothing parked."}));
+  S.parking.forEach((p, i) => park.append(el("div", {class:"item row", style:"justify-content:space-between"}, [
+    el("div", {}, [el("span", {class:"meta", text:p.topic}), el("div", {text:p.text})]),
+    el("button", {class:"btn alt small noprint", on:{click:() => { S.parking.splice(i,1); touch(); render(); }}, text:"Remove"})])));
+
+  const reqs = el("div", {class:"list"});
+  S.requests.forEach((r, i) => reqs.append(el("div", {class:"item req"}, [
+    el("input", {type:"checkbox", "aria-label":"Agreed: " + r.text, checked: r.done, on:{change:e => { r.done = e.target.checked; touch(); }}}),
+    el("input", {type:"text", "aria-label":"Request", value:r.text, on:{input:e => { r.text = e.target.value; touch(); }}}),
+    el("input", {type:"text", "aria-label":"Owner for " + r.text, placeholder:"Owner", value:r.owner, on:{input:e => { r.owner = e.target.value; touch(); }}}),
+    el("input", {type:"date", "aria-label":"Due date for " + r.text, value:r.date, on:{input:e => { r.date = e.target.value; touch(); }}})
+  ])));
+
+  return el("section", {}, [
+    el("p", {class:"eyebrow", text:"Wrap-up"}),
+    el("h2", {text:"What we heard, and what happens next"}),
+    el("p", {class:"lead", text:"A record of today, not conclusions. We’ll send a written summary within two working days for your team to correct."}),
+    el("div", {class:"row noprint", style:"margin-bottom:24px"}, [
+      el("button", {class:"btn", on:{click:exportMd}, text:"Download notes (Markdown)"}),
+      el("button", {class:"btn alt", on:{click:() => window.print()}, text:"Print or save as PDF"}),
+      el("button", {class:"btn alt", on:{click:() => { if(confirm("Clear every note, flag and timer from this browser? Download your notes first.")){ S = fresh(); save(); render(); } }}, text:"Start a new session"})
+    ]),
+    el("div", {class:"grid g2", style:"align-items:start"}, [
+      el("div", {class:"card"}, [el("h3", {text:"Hot spots"}), hotList]),
+      el("div", {class:"card"}, [el("h3", {text:"Where we spent time"}), cov])
+    ]),
+    el("div", {class:"card", style:"margin-top:20px"}, [el("h3", {text:"Information and access we’d like to request"}), el("p", {class:"small", text:"Tick when agreed, and add an owner and date."}), reqs,
+      el("button", {class:"btn alt small noprint", style:"margin-top:12px", on:{click:() => { S.requests.push({text:"", owner:"", date:"", done:false}); touch(); render(); }}, text:"+ Add a request"})]),
+    el("div", {class:"card", style:"margin-top:20px"}, [el("h3", {text:"Parking lot"}), park]),
+    el("p", {class:"footer-note", text:"Notes are saved in this browser only, until you download them or start a new session."})
+  ]);
+}
+
+function exportMd(){
+  const L = [];
+  const d = new Date().toISOString().slice(0,10);
+  L.push(`# Tata Motors connected experience discovery: session notes (${d})`, "", `Session time: ${fmt(S.total)}`, "");
+  L.push("## Context: what we read", "");
+  LANDSCAPE.forEach(r => { const v = S.context[r.id]; L.push(`- **${r.app}**: ${v === "yes" ? "confirmed" : v === "fix" ? "needs a correction" : v === "unsure" ? "not sure" : "not discussed"}${S.contextNotes[r.id] ? ` — ${S.contextNotes[r.id]}` : ""}`); });
+  if(S.scopeNote) L.push("", `**Scope (near / far):** ${S.scopeNote}`);
+  L.push("", "## Public owner comments", "");
+  VOICES.forEach(v => { const x = S.voices[v.id]; L.push(`- ${v.text}: ${x === "yes" ? "matches" : x === "fix" ? "partly" : x === "unsure" ? "not what they see" : "not discussed"}`); });
+  TOPICS.forEach(t => {
+    const T = S.topics[t.id];
+    L.push("", `## ${t.title} (${STATUS[T.status]}, ${fmt(T.time)})`, "");
+    t.threads.forEach((th, i) => {
+      const lines = [];
+      const rows = [[pid(t.id,i,0,0), th.q], ...th.p.map((q,j) => [pid(t.id,i,1,j), q]), ...th.d.map((q,j) => [pid(t.id,i,2,j), q])];
+      rows.forEach(([k, q]) => { const n = (T.notes[k] || "").trim(); if(n || T.flags[k]) lines.push(`- ${T.flags[k] ? "🔴 HOT SPOT · " : ""}${q}${n ? `\n  - ${n.replace(/\n/g, "\n    ")}` : ""}`); });
+      if(lines.length){ L.push(`### ${th.t}`, ...lines, ""); }
+    });
+    if(T.captures.length){ L.push("**Captured notes**", ...T.captures.map(c => `- ${c.layer ? `[${c.layer}] ` : ""}${c.text}`), ""); }
+  });
+  L.push("## Parking lot", "", ...(S.parking.length ? S.parking.map(p => `- (${p.topic}) ${p.text}`) : ["- None"]));
+  L.push("", "## Requests", "", ...S.requests.filter(r => r.text).map(r => `- [${r.done ? "x" : " "}] ${r.text}${r.owner ? ` — owner: ${r.owner}` : ""}${r.date ? `, due ${r.date}` : ""}`));
+  const blob = new Blob([L.join("\n")], {type:"text/markdown"});
+  const a = el("a", {href:URL.createObjectURL(blob), download:`tata-discovery-notes-${d}.md`});
+  document.body.append(a); a.click(); a.remove();
+}
+
+/* ===================== RENDER ===================== */
+function render(){
+  const v = S.view;
+  let node;
+  if(v === "cover") node = viewCover();
+  else if(v === "why") node = viewWhy();
+  else if(v === "context") node = viewContext();
+  else if(v === "map") node = viewMap();
+  else if(v === "wrap") node = viewWrap();
+  else if(v.startsWith("topic:")) node = viewTopic(v.split(":")[1]);
+  else if(v.startsWith("thread:")){ const [, tid, ti] = v.split(":"); node = viewThread(tid, ti); }
+  else node = viewCover();
+  app.replaceChildren(node);
+  crumbs(); drawTimer();
+}
+(function logo(){
+  const slot = document.getElementById("logo");
+  slot.append(el("span", {class:"logo-ph", text:"Logo: images/logo.png"}));
+  const img = new Image(); img.alt = "Tata Motors";
+  img.onload = () => slot.replaceChildren(img);
+  img.src = IMAGES.logo.src;
+})();
+render();
+</script>
+</body>
+</html>
